@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun — Catatan &amp; Target Tabungan</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+
+<body class="auth-body">
+  <main class="auth-wrapper">
+    <section class="auth-card" aria-labelledby="register-title">
+      <div class="auth-header">
+        <div class="brand-badge" aria-hidden="true">Rp</div>
+        <h1 id="register-title">Buat Akun Baru</h1>
+        <p class="auth-subtitle">Setiap akun memiliki catatan transaksi dan target tabungan masing-masing.</p>
+      </div>
+
+      <div id="reg-error" class="alert alert-danger" role="alert" hidden></div>
+
+      <form id="register-form" class="auth-form" autocomplete="on">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Contoh: budi_tabungan" minlength="3"
+            maxlength="50" pattern="[a-zA-Z0-9_.-]{3,50}" required autofocus autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" minlength="6" required
+            autocomplete="new-password">
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password">Konfirmasi Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" placeholder="Ulangi password"
+            minlength="6" required autocomplete="new-password">
+        </div>
+
+        <button type="submit" id="register-btn" class="btn btn-primary btn-block">Daftar Akun</button>
+      </form>
+
+      <p class="auth-footer-link">
+        Sudah punya akun? <a href="/login">Masuk di sini</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const errEl = document.getElementById('reg-error');
+      const form = document.getElementById('register-form');
+      const usernameEl = document.getElementById('username');
+      const passwordEl = document.getElementById('password');
+      const confirmEl = document.getElementById('confirm_password');
+      const regBtn = document.getElementById('register-btn');
+
+      fetch('/api/auth/me', {credentials: 'same-origin'})
+        .then((r) => {
+          if (r.ok) window.location.replace('/');
+        })
+        .catch(() => { });
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        errEl.hidden = true;
+
+        if (passwordEl.value !== confirmEl.value) {
+          errEl.textContent = 'Konfirmasi password tidak cocok.';
+          errEl.hidden = false;
+          return;
+        }
+
+        regBtn.disabled = true;
+        try {
+          const username = usernameEl.value.trim();
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+            body: JSON.stringify({
+              username,
+              password: passwordEl.value,
+              confirm_password: confirmEl.value,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Gagal mendaftarkan akun.');
+          }
+          window.location.replace(`/login?registered=1&username=${encodeURIComponent(username)}`);
+        } catch (err) {
+          errEl.textContent = err.message || 'Gagal terhubung ke server.';
+          errEl.hidden = false;
+        } finally {
+          regBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

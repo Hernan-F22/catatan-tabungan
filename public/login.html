@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk — Catatan &amp; Target Tabungan</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+
+<body class="auth-body">
+  <main class="auth-wrapper">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-header">
+        <div class="brand-badge" aria-hidden="true">Rp</div>
+        <h1 id="auth-title">Catatan &amp; Target Tabungan</h1>
+        <p class="auth-subtitle">Masuk untuk mengelola catatan tabungan dan target Anda.</p>
+      </div>
+
+      <div id="auth-info" class="alert alert-success" role="status" hidden></div>
+      <div id="auth-error" class="alert alert-danger" role="alert" hidden></div>
+
+      <form id="login-form" class="auth-form" autocomplete="on">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Masukkan username" required autofocus
+            autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Masukkan password" required
+            autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="login-btn" class="btn btn-primary btn-block">Masuk ke Dashboard</button>
+      </form>
+
+      <p class="auth-footer-link">
+        Belum punya akun? <a href="/register">Daftar akun baru</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const infoEl = document.getElementById('auth-info');
+      const errEl = document.getElementById('auth-error');
+      const form = document.getElementById('login-form');
+      const usernameEl = document.getElementById('username');
+      const passwordEl = document.getElementById('password');
+      const loginBtn = document.getElementById('login-btn');
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('logged_out') === '1') {
+        infoEl.textContent = 'Anda berhasil keluar dari aplikasi.';
+        infoEl.hidden = false;
+      } else if (params.get('registered') === '1') {
+        infoEl.textContent = 'Akun baru berhasil didaftarkan. Silakan masuk.';
+        infoEl.hidden = false;
+      }
+      if (params.get('username')) {
+        usernameEl.value = params.get('username');
+        passwordEl.focus();
+      }
+
+      fetch('/api/auth/me', {credentials: 'same-origin'})
+        .then((r) => {
+          if (r.ok) window.location.replace('/');
+        })
+        .catch(() => { });
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        errEl.hidden = true;
+        infoEl.hidden = true;
+        loginBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+            body: JSON.stringify({
+              username: usernameEl.value.trim(),
+              password: passwordEl.value,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Gagal masuk.');
+          }
+          window.location.replace('/');
+        } catch (err) {
+          errEl.textContent = err.message || 'Gagal terhubung ke server.';
+          errEl.hidden = false;
+        } finally {
+          loginBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

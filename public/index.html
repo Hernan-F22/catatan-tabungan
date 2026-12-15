@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan &amp; Target Tabungan</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+
+<body class="auth-pending">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">Rp</div>
+        <div>
+          <h1 class="brand-title">Catatan &amp; Target Tabungan</h1>
+          <p class="brand-sub">Pantau uang harian, omzet depot galon, pengeluaran &amp; target bulanan</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="user-pill">Masuk sebagai <strong id="current-username">-</strong></span>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-open-password-modal">Ganti Password</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-logout">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Ringkasan KPI -->
+    <section class="kpi-grid" aria-label="Ringkasan Keuangan">
+      <article class="kpi-card kpi-highlight">
+        <span class="kpi-label">Total Tabungan Bersih</span>
+        <strong class="kpi-value" id="kpi-total-net">Rp0</strong>
+        <span class="kpi-meta">Akumulasi seluruh waktu</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Tabungan Bulan Ini</span>
+        <strong class="kpi-value" id="kpi-month-net">Rp0</strong>
+        <span class="kpi-meta" id="kpi-month-label">Bulan berjalan</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Omzet Kotor Bulan Ini</span>
+        <strong class="kpi-value" id="kpi-month-gross">Rp0</strong>
+        <span class="kpi-meta"><span id="kpi-month-gallons">0</span> galon terjual</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Pengeluaran Bulan Ini</span>
+        <strong class="kpi-value text-danger" id="kpi-month-expense">Rp0</strong>
+        <span class="kpi-meta">Total biaya operasional / harian</span>
+      </article>
+    </section>
+
+    <!-- Target Tabungan & Input Cepat -->
+    <section class="dashboard-grid">
+      <!-- Input Cepat -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Input Cepat Harian</h2>
+            <p class="card-subtitle">Catat Uang Harian atau penjualan Depot Galon dalam sekali klik</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-open-tx-modal">
+            + Transaksi Lengkap
+          </button>
+        </div>
+
+        <div class="quick-date-row">
+          <div class="quick-date-info">
+            <label for="quick-date">Tanggal Transaksi</label>
+            <span id="realtime-clock" class="realtime-clock" aria-live="off">Memuat waktu...</span>
+          </div>
+          <div class="quick-date-controls">
+            <input type="date" id="quick-date">
+            <button type="button" id="btn-reset-today" class="btn btn-outline btn-sm" hidden>Hari Ini</button>
+          </div>
+        </div>
+
+        <form id="quick-ortu-form" class="quick-ortu-box">
+          <div class="quick-ortu-header">
+            <div>
+              <h3>Uang Harian</h3>
+              <p>Nominal dapat diubah sesuai kebutuhan (default Rp20.000)</p>
+            </div>
+            <span class="badge badge-ortu">UANG HARIAN</span>
+          </div>
+
+          <div class="quick-ortu-controls">
+            <div class="form-group">
+              <label for="quick-ortu-amount">Nominal (Rp)</label>
+              <input type="number" id="quick-ortu-amount" min="0" step="500" value="20000" required>
+            </div>
+            <div class="form-group">
+              <label for="quick-ortu-expense">Pengeluaran (Rp)</label>
+              <input type="number" id="quick-ortu-expense" min="0" step="500" value="0">
+            </div>
+            <button type="submit" class="btn btn-success" id="btn-quick-ortu">
+              + Uang Harian (Rp20.000)
+            </button>
+          </div>
+        </form>
+
+        <form id="quick-depot-form" class="quick-depot-box">
+          <div class="quick-depot-header">
+            <h3>Input Cepat Depot Galon</h3>
+            <span class="badge badge-depot">Rp5.000 / galon</span>
+          </div>
+
+          <div class="form-group">
+            <label>Pilih Jumlah Galon (0–10)</label>
+            <div class="gallon-picker" id="gallon-picker" role="group" aria-label="Pilihan jumlah galon">
+              <button type="button" class="gallon-btn" data-qty="0">0</button>
+              <button type="button" class="gallon-btn" data-qty="1">1</button>
+              <button type="button" class="gallon-btn active" data-qty="2">2</button>
+              <button type="button" class="gallon-btn" data-qty="3">3</button>
+              <button type="button" class="gallon-btn" data-qty="4">4</button>
+              <button type="button" class="gallon-btn" data-qty="5">5</button>
+              <button type="button" class="gallon-btn" data-qty="6">6</button>
+              <button type="button" class="gallon-btn" data-qty="7">7</button>
+              <button type="button" class="gallon-btn" data-qty="8">8</button>
+              <button type="button" class="gallon-btn" data-qty="9">9</button>
+              <button type="button" class="gallon-btn" data-qty="10">10</button>
+            </div>
+            <input type="hidden" id="quick-gallon-qty" value="2">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="quick-expense">Pengeluaran Harian (Rp)</label>
+              <input type="number" id="quick-expense" min="0" step="500" value="0" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label for="quick-note">Catatan (Opsional)</label>
+              <input type="text" id="quick-note" maxlength="255" placeholder="Misal: Galon sore + beli bensin">
+            </div>
+          </div>
+
+          <div class="quick-preview">
+            <div>
+              <span>Omzet Kotor:</span>
+              <strong id="preview-gross">Rp10.000</strong>
+            </div>
+            <div>
+              <span>Pengeluaran:</span>
+              <strong id="preview-expense" class="text-danger">Rp0</strong>
+            </div>
+            <div>
+              <span>Tabungan Bersih:</span>
+              <strong id="preview-net" class="text-success">Rp10.000</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btn-quick-depot-submit">
+            Simpan Catatan Depot
+          </button>
+        </form>
+      </article>
+
+      <!-- Target Tabungan -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Target Tabungan</h2>
+            <p class="card-subtitle">Progres akumulasi tabungan bersih terhadap target Anda</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-target-modal">
+            + Target Baru
+          </button>
+        </div>
+
+        <div id="targets-container" class="targets-container">
+          <div class="empty-state">Memuat target tabungan...</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tabel Proyeksi 30 Hari -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Proyeksi Tabungan 30 Hari</h2>
+          <p class="card-subtitle">Simulasi potensi tabungan bersih bulanan berdasarkan skenario harian</p>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skenario</th>
+              <th>Volume Harian</th>
+              <th>Estimasi per Hari</th>
+              <th>Proyeksi 30 Hari (Bulan)</th>
+              <th>Keterangan</th>
+              <th>Estimasi Capai Target Aktif</th>
+            </tr>
+          </thead>
+          <tbody id="projection-tbody">
+            <tr>
+              <td><span class="badge badge-warning">Terendah</span></td>
+              <td>0 galon</td>
+              <td>Rp20.000 / hari</td>
+              <td><strong>Rp600.000 / bulan</strong></td>
+              <td>Mengandalkan Uang Harian Rp20.000/hari tanpa penjualan galon</td>
+              <td data-proj-monthly="600000" class="proj-eta">-</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-depot">Realistis</span></td>
+              <td>2–3 galon</td>
+              <td>Rp10.000 – Rp15.000 / hari</td>
+              <td><strong>Rp300.000 – Rp450.000 / bulan</strong></td>
+              <td>Penjualan rutin 2–3 galon Depot (@ Rp5.000) per hari</td>
+              <td data-proj-min="300000" data-proj-max="450000" class="proj-eta">-</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-success">Maksimal</span></td>
+              <td>5 galon</td>
+              <td>Rp25.000 / hari</td>
+              <td><strong>Rp750.000 / bulan</strong></td>
+              <td>Penjualan optimal 5 galon Depot (@ Rp5.000) per hari</td>
+              <td data-proj-monthly="750000" class="proj-eta">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tabel Riwayat Transaksi -->
+    <section class="card">
+      <div class="card-header table-header-bar">
+        <div>
+          <h2>Riwayat Transaksi</h2>
+          <p class="card-subtitle">Filter berdasarkan bulan &amp; sumber pemasukan tanpa memuat ulang halaman</p>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label for="filter-month">Bulan</label>
+            <select id="filter-month">
+              <option value="">Semua Bulan</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-source">Sumber</label>
+            <select id="filter-source">
+              <option value="">Semua Sumber</option>
+              <option value="ORTU">Uang Harian</option>
+              <option value="DEPOT">DEPOT</option>
+              <option value="LAINNYA">LAINNYA</option>
+            </select>
+          </div>
+          <a href="/api/export_csv" id="btn-export-csv" class="btn btn-secondary">
+            Export CSV
+          </a>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table" id="transactions-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Sumber</th>
+              <th class="text-right">Galon</th>
+              <th class="text-right">Omzet Kotor</th>
+              <th class="text-right">Pengeluaran</th>
+              <th class="text-right">Tabungan Bersih</th>
+              <th>Catatan</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-tbody">
+            <tr>
+              <td colspan="8" class="text-center muted">Memuat data transaksi...</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="summary-row">
+              <td colspan="2"><strong>Total Terfilter (<span id="filtered-count">0</span> data)</strong></td>
+              <td class="text-right"><strong id="filtered-gallons">0</strong></td>
+              <td class="text-right"><strong id="filtered-gross">Rp0</strong></td>
+              <td class="text-right text-danger"><strong id="filtered-expense">Rp0</strong></td>
+              <td class="text-right"><strong id="filtered-net">Rp0</strong></td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Tambah/Edit Transaksi -->
+  <div id="tx-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal="tx-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="tx-modal-title">Tambah Transaksi</h3>
+        <button type="button" class="modal-close" data-close-modal="tx-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="tx-form" class="modal-body">
+        <input type="hidden" id="tx-id" value="">
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="tx-date">Tanggal</label>
+            <input type="date" id="tx-date" required>
+          </div>
+          <div class="form-group">
+            <label for="tx-source">Sumber</label>
+            <select id="tx-source" required>
+              <option value="ORTU">Uang Harian</option>
+              <option value="DEPOT">DEPOT</option>
+              <option value="LAINNYA">LAINNYA</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tx-depot-fields" class="form-row-2" hidden>
+          <div class="form-group">
+            <label for="tx-gallon-qty">Jumlah Galon</label>
+            <input type="number" id="tx-gallon-qty" min="0" max="10000" value="0">
+          </div>
+          <div class="form-group">
+            <label for="tx-price-per-gallon">Harga per Galon (Rp)</label>
+            <input type="number" id="tx-price-per-gallon" min="0" step="500" value="5000">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="tx-gross-amount">Omzet Kotor (Rp)</label>
+            <input type="number" id="tx-gross-amount" min="0" step="500" value="20000" required>
+          </div>
+          <div class="form-group">
+            <label for="tx-expense-amount">Pengeluaran (Rp)</label>
+            <input type="number" id="tx-expense-amount" min="0" step="500" value="0" required>
+          </div>
+        </div>
+
+        <div class="quick-preview modal-preview">
+          <div>
+            <span>Estimasi Tabungan Bersih:</span>
+            <strong id="tx-modal-net-preview">Rp20.000</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-note">Catatan</label>
+          <input type="text" id="tx-note" maxlength="255" placeholder="Tambahkan catatan singkat (opsional)">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="tx-modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="tx-submit-btn">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah/Edit Target Tabungan -->
+  <div id="target-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="target-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal="target-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="target-modal-title">Tambah Target Tabungan</h3>
+        <button type="button" class="modal-close" data-close-modal="target-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="target-form" class="modal-body">
+        <input type="hidden" id="target-id" value="">
+
+        <div class="form-group">
+          <label for="target-title">Nama Target</label>
+          <input type="text" id="target-title" maxlength="120" required placeholder="Misal: Dana Darurat, Laptop Baru">
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="target-amount">Nominal Target (Rp)</label>
+            <input type="number" id="target-amount" min="1000" step="1000" required placeholder="3000000">
+          </div>
+          <div class="form-group">
+            <label for="target-deadline">Batas Waktu (Opsional)</label>
+            <input type="date" id="target-deadline">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="target-modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="target-submit-btn">Simpan Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Ganti Password -->
+  <div id="password-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal="password-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="password-modal-title">Ganti Password</h3>
+        <button type="button" class="modal-close" data-close-modal="password-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="password-form" class="modal-body">
+        <div class="form-group">
+          <label for="current-password">Password Saat Ini</label>
+          <input type="password" id="current-password" required autocomplete="current-password"
+            placeholder="Masukkan password saat ini">
+        </div>
+
+        <div class="form-group">
+          <label for="new-password">Password Baru</label>
+          <input type="password" id="new-password" minlength="6" required autocomplete="new-password"
+            placeholder="Minimal 6 karakter">
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-new-password">Konfirmasi Password Baru</label>
+          <input type="password" id="confirm-new-password" minlength="6" required autocomplete="new-password"
+            placeholder="Ulangi password baru">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="password-modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="password-submit-btn">Simpan Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+
+</html>
