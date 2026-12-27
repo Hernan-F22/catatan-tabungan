@@ -1,25 +1,54 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/login", "destination": "/login.html" },
-    { "source": "/register", "destination": "/register.html" },
-    { "source": "/api/auth/:action", "destination": "/api/auth?action=:action" }
-  ],
-  "headers": [
+  "functions": {
+    "index.php": {
+      "runtime": "vercel-php@0.7.3"
+    },
+    "auth/login.php": {
+      "runtime": "vercel-php@0.7.3"
+    },
+    "auth/register.php": {
+      "runtime": "vercel-php@0.7.3"
+    },
+    "auth/logout.php": {
+      "runtime": "vercel-php@0.7.3"
+    },
+    "api/*.php": {
+      "runtime": "vercel-php@0.7.3"
+    }
+  },
+  "routes": [
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "same-origin" }
-      ]
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
     },
     {
-      "source": "/api/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, max-age=0" }
-      ]
+      "src": "/login",
+      "dest": "/auth/login.php"
+    },
+    {
+      "src": "/register",
+      "dest": "/auth/register.php"
+    },
+    {
+      "src": "/logout",
+      "dest": "/auth/logout.php"
+    },
+    {
+      "src": "/api/([a-zA-Z0-9_-]+)\\.php",
+      "dest": "/api/$1.php"
+    },
+    {
+      "src": "/auth/([a-zA-Z0-9_-]+)\\.php",
+      "dest": "/auth/$1.php"
+    },
+    {
+      "src": "/",
+      "dest": "/index.php"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
     }
   ]
 }

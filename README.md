@@ -1,37 +1,32 @@
-# Catatan & Target Tabungan (Vercel + TiDB Cloud)
+# Catatan & Target Tabungan v2 (PHP Native PDO — Dual-Mode XAMPP & TiDB Cloud di Vercel)
 
-Aplikasi web pencatat keuangan harian (**Uang Harian** & **Depot Galon**), pengeluaran, target tabungan, proyeksi 30 hari, serta export CSV — dibangun siap-deploy untuk **GitHub -> Vercel** dan database **TiDB Cloud Serverless**.
+Aplikasi web tabungan pribadi berbasis **PHP 8+ Native (PDO)**, HTML5, CSS3, Vanilla JavaScript, Chart.js (CDN), dan MySQL/TiDB Cloud dengan dukungan **dual-mode**:
+- **Lokal:** XAMPP (MySQL port `3306`, membaca `.env`)
+- **Produksi:** Vercel (`vercel-php@0.7.3`) + TiDB Cloud (SSL/TLS, membaca Environment Variables Vercel & cookie sesi stateless HMAC-SHA256)
 
-## Struktur Proyek
-- `public/` — Halaman HTML statis (`index.html`, `login.html`, `register.html`) dan aset (`assets/style.css`, `assets/app.js`, `assets/favicon.svg`)
-- `api/` — Vercel Node.js Serverless Functions (`auth.js`, `transactions.js`, `targets.js`, `export_csv.js`)
-- `lib/` — Pool koneksi TiDB Cloud SSL (`db.js`), autentikasi cookie bertanda tangan HMAC + CSRF (`auth.js`), serta validasi & filter transaksi (`transactions.js`)
-- `database/schema.sql` — Skema tabel `users`, `savings_targets`, `transactions`, beserta akun awal (`admin` / `tabungan123`)
-- `vercel.json` — Konfigurasi routing & header keamanan Vercel
+## Fitur Utama
+1. **Multi-Kantong Tabungan (Sinking Funds) + Lock:**
+   - Kantong terpisah (`Dana Darurat`, `Tabungan Nikah`, `Investasi Emas`, `Modal Usaha`, dll.) dengan progress bar & estimasi waktu tercapai dari rata-rata setoran bulanan.
+   - Setoran dengan kategori sumber dana, penarikan dengan alasan, dan transfer antar-kantong menggunakan **PDO Transaction (`beginTransaction`, `commit`, `rollBack`) + `FOR UPDATE`**.
+   - Kunci kantong dengan **PIN konfirmasi (bcrypt)** atau **tanggal jatuh tempo**.
+2. **Pelacakan Aset Emas (Multi-Aset):**
+   - Pencatatan beli/jual emas hingga **4 angka di belakang koma** (`DECIMAL(12,4)`).
+   - Hitung otomatis **Average Buy Price** per gram & simulasi nilai aset terbaru berdasarkan input harga buyback.
+3. **Mode Berhenti Merokok Total:**
+   - Penghitung real-time, rokok dihindari, uang terselamatkan, klaim ke tabungan (PDO Transaction), milestone kesehatan, dan modal darurat craving 3 menit (napas 4-4-6).
+4. **Dashboard, Quick Entry, Audit Log & Export CSV:**
+   - **Chart.js** Line Chart (pertumbuhan saldo bulanan) & Doughnut Chart (proporsi kantong tabungan).
+   - Tombol Quick Entry mobile-friendly (**+Rp20.000**, **+Rp50.000**, **+Rp100.000**), Uang Harian (nominal bebas), dan Depot Galon (0–10 × Rp5.000).
+   - Tabel **`audit_logs`** mencatat aktivitas tambah, edit, hapus, setor, tarik, transfer, lock/unlock, dan klaim.
+   - Export CSV untuk transaksi harian, mutasi kantong, maupun riwayat emas dengan filter **rentang tanggal**.
 
-## Langkah Deploy (GitHub -> Vercel -> TiDB Cloud)
+## Setup Database
+- **Database baru:** impor [`database/schema.sql`](database/schema.sql).
+- **Database yang sudah berjalan (v1):** impor [`database/migrations_v2.sql`](database/migrations_v2.sql) di phpMyAdmin lokal maupun SQL Editor TiDB Cloud.
 
-### 1. Siapkan Database di TiDB Cloud
-1. Buat cluster **TiDB Cloud Serverless** (gratis) dan buat database `tabungan_db` (atau langsung jalankan `database/schema.sql` di **SQL Editor** TiDB Cloud).
-2. Catat detail koneksi TiDB Cloud: `Host`, `Port` (`4000`), `User`, `Password`, dan nama database (`tabungan_db`).
-3. Login awal memakai akun bawaan dari `schema.sql`:
-   - **Username:** `admin`
-   - **Password:** `tabungan123` *(segera ganti lewat tombol **Ganti Password** setelah login, atau daftar akun baru lewat `/register`)*.
-
-### 2. Push ke GitHub
-Upload seluruh isi folder proyek ini ke repository GitHub Anda (file `.env` otomatis diabaikan oleh `.gitignore`).
-
-### 3. Deploy ke Vercel
-1. Masuk ke [Vercel](https://vercel.com), klik **Add New Project**, lalu import repository GitHub Anda.
-2. Pada bagian **Framework Preset**, pilih **Other** (default).
-3. Tambahkan **Environment Variables** berikut di Vercel (lihat `.env.example`):
-   - `DB_HOST` = host TiDB Cloud Anda (mis. `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`)
-   - `DB_PORT` = `4000`
-   - `DB_NAME` = `tabungan_db`
-   - `DB_USER` = username TiDB Cloud Anda (mis. `xxxxxxxxxx.root`)
-   - `DB_PASS` = password TiDB Cloud Anda
-   - `DB_SSL` = `true`
-   - `DB_SSL_VERIFY` = `true`
-   - `DB_TIMEZONE` = `+07:00`
-   - `SESSION_SECRET` = string acak panjang minimal 32 karakter (jangan gunakan nilai contoh)
-4. Klik **Deploy**. Vercel akan otomatis menginstal `mysql2` dan `bcryptjs` lalu menayangkan aplikasi Anda.
+## Environment Variables (Vercel)
+Atur variabel berikut di **Vercel → Settings → Environment Variables** (lihat `.env.example`):
+- `DB_HOST`, `DB_PORT` (`4000`), `DB_NAME` (`tabungan_db`), `DB_USER`, `DB_PASS`
+- `DB_SSL` (`true`), `DB_SSL_VERIFY` (`true`), `DB_TIMEZONE` (`+07:00`)
+- `APP_ENV` (`production`)
+- `SESSION_SECRET` (string acak minimal 32 karakter)
