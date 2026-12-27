@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/auth/middleware.php';
@@ -11,23 +12,24 @@ $today = date('Y-m-d');
 $currentMonth = date('Y-m');
 
 $appConfig = [
-    'csrfToken'    => $csrfToken,
-    'today'        => $today,
-    'currentMonth' => $currentMonth,
-    'endpoints'    => [
-        'transactions'   => appUrl('api/transactions.php'),
-        'targets'        => appUrl('api/targets.php'),
-        'pockets'        => appUrl('api/pockets.php'),
-        'gold'           => appUrl('api/gold.php'),
-        'smokeFree'      => appUrl('api/smoke_free.php'),
-        'auditLogs'      => appUrl('api/audit_logs.php'),
-        'changePassword' => appUrl('api/change_password.php'),
-        'exportCsv'      => appUrl('api/export_csv.php'),
-    ],
+  'csrfToken'    => $csrfToken,
+  'today'        => $today,
+  'currentMonth' => $currentMonth,
+  'endpoints'    => [
+    'transactions'   => appUrl('api/transactions.php'),
+    'targets'        => appUrl('api/targets.php'),
+    'pockets'        => appUrl('api/pockets.php'),
+    'gold'           => appUrl('api/gold.php'),
+    'smokeFree'      => appUrl('api/smoke_free.php'),
+    'auditLogs'      => appUrl('api/audit_logs.php'),
+    'changePassword' => appUrl('api/change_password.php'),
+    'exportCsv'      => appUrl('api/export_csv.php'),
+  ],
 ];
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,6 +38,7 @@ $appConfig = [
   <link rel="stylesheet" href="<?= e(appUrl('assets/style.css')) ?>">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 </head>
+
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
@@ -296,7 +299,9 @@ $appConfig = [
               </tr>
             </thead>
             <tbody id="mutations-tbody">
-              <tr><td colspan="5" class="text-center muted">Belum ada mutasi kantong.</td></tr>
+              <tr>
+                <td colspan="5" class="text-center muted">Belum ada mutasi kantong.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -358,7 +363,9 @@ $appConfig = [
             </tr>
           </thead>
           <tbody id="gold-tbody">
-            <tr><td colspan="8" class="text-center muted">Belum ada transaksi emas.</td></tr>
+            <tr>
+              <td colspan="8" class="text-center muted">Belum ada transaksi emas.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -468,7 +475,9 @@ $appConfig = [
             </tr>
           </thead>
           <tbody id="transactions-tbody">
-            <tr><td colspan="8" class="text-center muted">Memuat data transaksi...</td></tr>
+            <tr>
+              <td colspan="8" class="text-center muted">Memuat data transaksi...</td>
+            </tr>
           </tbody>
           <tfoot>
             <tr class="summary-row">
@@ -505,7 +514,9 @@ $appConfig = [
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td colspan="5" class="text-center muted">Memuat log aktivitas...</td></tr>
+            <tr>
+              <td colspan="5" class="text-center muted">Memuat log aktivitas...</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -878,7 +889,10 @@ $appConfig = [
     </div>
   </div>
 
-  <script id="app-config" type="application/json"><?= json_encode($appConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?></script>
+  <script id="app-config" type="application/json">
+    <?= json_encode($appConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>
+  </script>
   <script src="<?= e(appUrl('assets/app.js')) ?>" defer></script>
 </body>
+
 </html>
