@@ -1,22 +1,31 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "index.php": {
-      "runtime": "vercel-php@0.7.3"
+  "builds": [
+    {
+      "src": "assets/**",
+      "use": "@vercel/static"
     },
-    "auth/login.php": {
-      "runtime": "vercel-php@0.7.3"
+    {
+      "src": "index.php",
+      "use": "vercel-php@0.7.3"
     },
-    "auth/register.php": {
-      "runtime": "vercel-php@0.7.3"
+    {
+      "src": "auth/login.php",
+      "use": "vercel-php@0.7.3"
     },
-    "auth/logout.php": {
-      "runtime": "vercel-php@0.7.3"
+    {
+      "src": "auth/register.php",
+      "use": "vercel-php@0.7.3"
     },
-    "api/*.php": {
-      "runtime": "vercel-php@0.7.3"
+    {
+      "src": "auth/logout.php",
+      "use": "vercel-php@0.7.3"
+    },
+    {
+      "src": "api/*.php",
+      "use": "vercel-php@0.7.3"
     }
-  },
+  ],
   "routes": [
     {
       "src": "/assets/(.*)",
